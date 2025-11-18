@@ -7,6 +7,8 @@ import LoginPage from './pages/LoginPage'
 import HomePage from './pages/HomePage'
 import LeadListPage from './pages/LeadListPage'
 import LeadProfilePage from './pages/LeadProfilePage'
+import CustomerListPage from './pages/CustomerListPage'
+import CustomerProfilePage from './pages/CustomerProfilePage'
 import TasksPage from './pages/TasksPage'
 import NotificationsPage from './pages/NotificationsPage'
 import AIAssistantPage from './pages/AIAssistantPage'
@@ -42,6 +44,16 @@ function App() {
         <Route path="/leads/:id" element={
           <ProtectedRoute>
             <LeadProfilePage />
+          </ProtectedRoute>
+        } />
+        <Route path="/customers" element={
+          <ProtectedRoute>
+            <CustomerListPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/customers/:id" element={
+          <ProtectedRoute>
+            <CustomerProfilePage />
           </ProtectedRoute>
         } />
         <Route path="/tasks" element={

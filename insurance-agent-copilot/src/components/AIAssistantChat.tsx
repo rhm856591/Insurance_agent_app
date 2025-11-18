@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, Send, Sparkles, X } from 'lucide-react';
+import { Mic, Send, Sparkles, X, RefreshCw, Calendar, Users, MessageSquare } from 'lucide-react';
 import { useWhisperRecognition } from '../hooks/useWhisperRecognition';
 import Toast from './Toast';
 import TypingIndicator from './TypingIndicator';
@@ -30,10 +30,63 @@ export default function AIAssistantChat() {
   const [suggestedActions, setSuggestedActions] = useState<string[]>([]);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const [isTyping, setIsTyping] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [micCentered, setMicCentered] = useState(true);
+  const [dailyBriefing, setDailyBriefing] = useState<any>(null);
+  const [loadingBriefing, setLoadingBriefing] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const { isListening, transcript, error: voiceError, startListening, stopListening } = useWhisperRecognition();
+
+  // Load daily briefing on component mount
+  useEffect(() => {
+    loadDailyBriefing();
+  }, []);
+
+  const loadDailyBriefing = async () => {
+    try {
+      setLoadingBriefing(true);
+      const response = await fetch('/api/agent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          message: "Get my daily briefing with latest leads, customer messages, tasks, and today's work plan. Provide a comprehensive overview.",
+          context: { 
+            action: 'daily_briefing',
+            autoLoad: true,
+            currentPage: '/ai'
+          }
+        }),
+      });
+
+      const data = await response.json();
+      setDailyBriefing({
+        summary: data.response,
+        timestamp: new Date().toISOString()
+      });
+      
+      // Add initial AI message with briefing
+      setMessages([{
+        role: 'assistant',
+        content: `🌅 **Good morning! Here's your daily briefing:**\n\n${data.response}\n\n💬 **Ready to help!** Click the mic to speak or type your questions below.`
+      }]);
+      
+    } catch (error) {
+      console.error('Error loading daily briefing:', error);
+      setDailyBriefing({
+        summary: "Welcome! I'm ready to help you manage your leads, tasks, and insurance queries today.",
+        timestamp: new Date().toISOString()
+      });
+      setMessages([{
+        role: 'assistant',
+        content: "🌅 **Good morning!** I'm ready to help you manage your leads, tasks, and insurance queries today. Click the mic to speak or type your questions below."
+      }]);
+    } finally {
+      setLoadingBriefing(false);
+      setIsInitialLoad(false);
+    }
+  };
 
   // Auto-start recording when navigated from floating mic button
   // Or auto-send message if provided in state
@@ -210,6 +263,11 @@ export default function AIAssistantChat() {
   };
 
   const handleVoiceClick = () => {
+    // Move mic to normal position on first click
+    if (micCentered) {
+      setMicCentered(false);
+    }
+    
     if (isListening) {
       stopListening();
       setToast({ message: 'Processing... Please wait', type: 'info' });
@@ -218,6 +276,13 @@ export default function AIAssistantChat() {
       setInput('');
       startListening();
       setToast({ message: 'Recording... Speak now', type: 'info' });
+    }
+  };
+
+  const handleTextFocus = () => {
+    // Move mic to normal position when user focuses on text input
+    if (micCentered) {
+      setMicCentered(false);
     }
   };
 
@@ -255,7 +320,7 @@ export default function AIAssistantChat() {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full relative">
       {/* Toast Notifications */}
       <AnimatePresence>
         {toast && (
@@ -267,7 +332,7 @@ export default function AIAssistantChat() {
         )}
       </AnimatePresence>
 
-      {/* Messages Area */}
+      {/* Messages Container */}
       <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4 pb-40">
 
         {messages.length === 0 ? (
