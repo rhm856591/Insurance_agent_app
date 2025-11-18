@@ -140,6 +140,30 @@ export default function LeadListPage() {
             </div>
           </div>
           
+          {/* Refresh AI Button */}
+          <button
+            onClick={async () => {
+              try {
+                const response = await fetch('/api/refresh-ai-scores', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ type: 'leads' })
+                });
+                const data = await response.json();
+                if (data.success) {
+                  alert('✅ AI scores refreshed!');
+                  window.location.reload();
+                }
+              } catch (error) {
+                console.error('Error refreshing AI scores:', error);
+              }
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 glass-effect text-primary hover:border-primary/50 rounded-lg transition-all text-xs"
+          >
+            <Zap size={14} />
+            <span>Refresh AI</span>
+          </button>
+          
           {/* Compact View Toggle */}
           <div className="flex items-center gap-0.5 glass-effect rounded-lg p-0.5">
             <button
