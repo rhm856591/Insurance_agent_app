@@ -1,188 +1,689 @@
 [
   {
-    "id": "lead-1",
-    "name": "Priya Sharma",
-    "age": 34,
-    "email": "priya.sharma@example.com",
-    "phone": "+91-9876543211",
-    "location": "Mumbai, Maharashtra",
-    "address": "123 MG Road, Andheri, Mumbai",
-    "temperature": "hot",
-    "tags": [
-      "high-value",
-      "interested",
-      "follow-up"
-    ],
-    "productInterest": [
-      "Endowment Plans",
-      "Term Assurance Plans"
-    ],
-    "premium": 25000,
-    "conversionProbability": 78,
-    "lastInteractionSummary": "Discussed term life policy options. Very interested in 1 crore coverage.",
-    "lastInteractionDate": "2024-11-13T10:30:00Z",
+    "id": "cust-001",
+    "name": "Rajesh Kumar",
+    "age": 45,
+    "gender": "Male",
+    "dateOfBirth": "1979-03-15",
+    "email": "rajesh.kumar@example.com",
+    "phone": "+91-9876501234",
+    "location": "Delhi, NCR",
+    "address": "45 Connaught Place, New Delhi",
+    "isHNI": true,
+    "tags": ["existing-customer", "renewal-due", "high-value", "HNI"],
+    "crossSellOpportunities": ["Pension Plans", "Health Insurance"],
+    "upSellOpportunities": ["Increase coverage to 2Cr"],
+    "premium": 45000,
+    "lastInteractionSummary": "Discussed policy renewal and additional pension plan options.",
+    "lastInteractionDate": "2024-11-15T14:30:00Z",
     "assignedTo": "user-1",
-    "lat": 19.076,
-    "lng": 72.8777,
-    "aiPriority": {
-      "score": 92,
-      "reasoning": [
-        "High engagement in recent conversations",
-        "Expressed strong interest in 1 crore coverage",
-        "Positive sentiment trend over last 3 interactions",
-        "Optimal income-to-premium ratio"
-      ],
-      "factors": {
-        "sentimentScore": 0.8,
-        "engagementLevel": 0.9,
-        "recencyScore": 0.95,
-        "responseRate": 0.85
+    "lat": 28.6139,
+    "lng": 77.2090,
+    "proposerDetails": {
+      "name": "Rajesh Kumar",
+      "relationship": "Self",
+      "age": 45,
+      "gender": "Male",
+      "dateOfBirth": "1979-03-15"
+    },
+    "policies": [
+      {
+        "policyNumber": "LIC-2020-1001",
+        "policyType": "Whole Life Plan",
+        "productName": "Jeevan Umang",
+        "sumAssured": 15000000,
+        "premium": 45000,
+        "premiumFrequency": "Annual",
+        "tenure": 30,
+        "policyTerm": 30,
+        "paymentTerm": 25,
+        "startDate": "2020-04-10",
+        "maturityDate": "2050-04-10",
+        "renewalDate": "2024-12-10",
+        "status": "Active",
+        "lifeInsured": {
+          "name": "Rajesh Kumar",
+          "relationship": "Self",
+          "age": 45,
+          "gender": "Male",
+          "dateOfBirth": "1979-03-15"
+        },
+        "riders": ["Accidental Death Benefit", "Critical Illness", "Waiver of Premium"]
       },
-      "recommendedAction": "Schedule call today between 6-8 PM",
+      {
+        "policyNumber": "LIC-2022-5678",
+        "policyType": "Term Life",
+        "productName": "Jeevan Amar",
+        "sumAssured": 10000000,
+        "premium": 25000,
+        "premiumFrequency": "Annual",
+        "tenure": 20,
+        "policyTerm": 20,
+        "paymentTerm": 20,
+        "startDate": "2022-06-15",
+        "maturityDate": "2042-06-15",
+        "renewalDate": "2025-06-15",
+        "status": "Active",
+        "lifeInsured": {
+          "name": "Sunita Kumar",
+          "relationship": "Spouse",
+          "age": 42,
+          "gender": "Female",
+          "dateOfBirth": "1982-09-20"
+        },
+        "riders": ["Accidental Death Benefit"]
+      }
+    ],
+    "familyMembers": [
+      {
+        "name": "Sunita Kumar",
+        "relationship": "Spouse",
+        "age": 42,
+        "isDependent": true
+      },
+      {
+        "name": "Ananya Kumar",
+        "relationship": "Daughter",
+        "age": 18,
+        "isDependent": true
+      },
+      {
+        "name": "Arjun Kumar",
+        "relationship": "Son",
+        "age": 15,
+        "isDependent": true
+      }
+    ],
+    "followUps": [
+      {
+        "id": "fu-001",
+        "scheduledDate": "2024-11-25T10:00:00Z",
+        "purpose": "Renewal Discussion",
+        "status": "Scheduled",
+        "priority": "High",
+        "notes": "Discuss renewal and cross-sell pension plan"
+      }
+    ],
+    "keyMoments": [
+      {
+        "id": "km-001",
+        "date": "2024-11-15T14:30:00Z",
+        "type": "opportunity",
+        "summary": "Customer expressed interest in pension planning for retirement",
+        "importance": "high",
+        "context": "During renewal discussion call",
+        "source": "call"
+      }
+    ],
+    "aiPriority": {
+      "score": 88,
+      "reasoning": ["Renewal due within 30 days", "High-value customer", "Cross-sell opportunity identified", "Positive engagement history"],
+      "factors": {"sentimentScore": 0.75, "engagementLevel": 0.85, "recencyScore": 0.90, "responseRate": 0.82},
+      "recommendedAction": "Contact for renewal discussion and present pension plan options",
       "urgencyLevel": "high"
     },
     "sentiment": {
-      "score": 0.8,
+      "score": 0.75,
       "label": "positive",
-      "confidence": 0.92,
-      "reasoning": "Client showed enthusiasm about coverage options and asked detailed questions",
-      "trend": "improving",
-      "lastUpdated": "2024-11-13T10:30:00Z"
+      "confidence": 0.88,
+      "reasoning": "Customer satisfied with current policy, open to additional products",
+      "trend": "stable",
+      "lastUpdated": "2024-11-15T14:30:00Z"
     },
     "enrichment": {
-      "income": 1200000,
-      "dependents": 2,
-      "existingPolicies": [],
-      "creditScore": 750,
+      "income": 1800000,
+      "dependents": 3,
+      "existingPolicies": [{"id": "LIC-2020-1001", "type": "Whole Life", "premium": 45000}],
+      "creditScore": 780,
       "riskProfile": "low",
-      "source": "Website",
+      "source": "Branch",
       "referredBy": null,
-      "campaignId": "TERM_LIFE_2024"
+      "campaignId": "RENEWAL_2024",
+      "pan": "ABCD1234EF",
+      "occupation": "Business Owner",
+      "companyName": "Kumar Enterprises"
     },
     "engagement": {
-      "responseRate": 85,
-      "avgResponseTime": "2 hours",
-      "preferredContactTime": "6-8 PM",
-      "communicationChannel": "whatsapp",
-      "lastSeen": "2024-11-13T18:45:00Z"
+      "responseRate": 82,
+      "avgResponseTime": "3 hours",
+      "preferredContactTime": "10 AM - 12 PM",
+      "communicationChannel": "call",
+      "lastSeen": "2024-11-15T16:00:00Z"
     },
     "aiSuggestions": {
       "nextBestAction": {
         "action": "call",
-        "timing": "Today 6-8 PM",
-        "reasoning": "High engagement, positive sentiment, optimal contact window",
-        "confidence": 0.89,
-        "messageTemplate": "Hi Priya! Following up on our term life discussion. Perfect time to finalize your 1 crore coverage. Are you free for a quick call?",
+        "timing": "Tomorrow 10-12 PM",
+        "reasoning": "Renewal due soon, customer prefers morning calls, high engagement",
+        "confidence": 0.88,
+        "messageTemplate": "Hi Rajesh! Your policy renewal is coming up. I've also prepared some excellent pension plan options for your retirement. Can we discuss tomorrow morning?",
         "urgency": "high"
-      },
-      "alternativeActions": [
-        {
-          "action": "whatsapp",
-          "timing": "Within 2 hours",
-          "confidence": 0.75
-        },
-        {
-          "action": "email",
-          "timing": "Tomorrow morning",
-          "confidence": 0.65
-        }
-      ]
+      }
     }
   },
   {
-    "id": "lead-2",
-    "name": "Amit Patel",
-    "age": 42,
-    "email": "amit.patel@example.com",
-    "phone": "+91-9876543212",
+    "id": "cust-002",
+    "name": "Meera Patel",
+    "age": 38,
+    "gender": "Female",
+    "dateOfBirth": "1986-07-22",
+    "email": "meera.patel@example.com",
+    "phone": "+91-9876502345",
+    "location": "Ahmedabad, Gujarat",
+    "address": "78 Satellite Road, Ahmedabad",
+    "isHNI": true,
+    "tags": ["existing-customer", "up-sell-opportunity", "high-value", "HNI"],
+    "crossSellOpportunities": ["Child Education Plan"],
+    "upSellOpportunities": ["Increase coverage from 80L to 1.5Cr"],
+    "premium": 35000,
+    "lastInteractionSummary": "Discussed upgrading coverage due to income increase. Very interested in child education plan.",
+    "lastInteractionDate": "2024-11-16T11:00:00Z",
+    "assignedTo": "user-1",
+    "lat": 23.0225,
+    "lng": 72.5714,
+    "proposerDetails": {
+      "name": "Meera Patel",
+      "relationship": "Self",
+      "age": 38,
+      "gender": "Female",
+      "dateOfBirth": "1986-07-22"
+    },
+    "policies": [
+      {
+        "policyNumber": "LIC-2021-2045",
+        "policyType": "Endowment Plan",
+        "productName": "Jeevan Lakshya",
+        "sumAssured": 8000000,
+        "premium": 35000,
+        "premiumFrequency": "Annual",
+        "tenure": 20,
+        "policyTerm": 20,
+        "paymentTerm": 15,
+        "startDate": "2021-06-15",
+        "maturityDate": "2041-06-15",
+        "renewalDate": "2025-06-15",
+        "status": "Active",
+        "lifeInsured": {
+          "name": "Meera Patel",
+          "relationship": "Self",
+          "age": 38,
+          "gender": "Female",
+          "dateOfBirth": "1986-07-22"
+        },
+        "riders": ["Accidental Death Benefit"]
+      }
+    ],
+    "familyMembers": [
+      {
+        "name": "Kiran Patel",
+        "relationship": "Spouse",
+        "age": 40,
+        "isDependent": false
+      },
+      {
+        "name": "Diya Patel",
+        "relationship": "Daughter",
+        "age": 10,
+        "isDependent": true
+      },
+      {
+        "name": "Rohan Patel",
+        "relationship": "Son",
+        "age": 7,
+        "isDependent": true
+      }
+    ],
+    "followUps": [
+      {
+        "id": "fu-002",
+        "scheduledDate": "2024-11-20T15:00:00Z",
+        "purpose": "Up-sell Discussion",
+        "status": "Scheduled",
+        "priority": "High",
+        "notes": "Present child education plan and coverage upgrade options"
+      }
+    ],
+    "keyMoments": [
+      {
+        "id": "km-002",
+        "date": "2024-11-16T11:00:00Z",
+        "type": "opportunity",
+        "summary": "Customer's income increased by 40%, looking to upgrade coverage",
+        "importance": "high",
+        "context": "Annual review call",
+        "source": "call"
+      },
+      {
+        "id": "km-003",
+        "date": "2024-11-16T11:15:00Z",
+        "type": "milestone",
+        "summary": "Expressed strong interest in child education planning",
+        "importance": "high",
+        "context": "Discussing children's future",
+        "source": "call"
+      }
+    ],
+    "aiPriority": {
+      "score": 94,
+      "reasoning": ["Income increased significantly", "Strong up-sell opportunity", "High engagement", "Expressed clear need for child education plan"],
+      "factors": {"sentimentScore": 0.90, "engagementLevel": 0.95, "recencyScore": 0.98, "responseRate": 0.90},
+      "recommendedAction": "Present comprehensive child education plan with coverage upgrade",
+      "urgencyLevel": "critical"
+    },
+    "sentiment": {
+      "score": 0.90,
+      "label": "positive",
+      "confidence": 0.95,
+      "reasoning": "Customer very satisfied, proactively seeking additional coverage",
+      "trend": "improving",
+      "lastUpdated": "2024-11-16T11:00:00Z"
+    },
+    "enrichment": {
+      "income": 2100000,
+      "dependents": 2,
+      "existingPolicies": [{"id": "LIC-2021-2045", "type": "Endowment", "premium": 35000}],
+      "creditScore": 795,
+      "riskProfile": "low",
+      "source": "Website",
+      "referredBy": null,
+      "campaignId": "FAMILY_PROTECTION_2021",
+      "pan": "WXYZ5678AB",
+      "occupation": "Senior Manager",
+      "companyName": "Tech Solutions Ltd"
+    },
+    "engagement": {
+      "responseRate": 90,
+      "avgResponseTime": "1 hour",
+      "preferredContactTime": "3-5 PM",
+      "communicationChannel": "whatsapp",
+      "lastSeen": "2024-11-16T18:30:00Z"
+    },
+    "aiSuggestions": {
+      "nextBestAction": {
+        "action": "whatsapp",
+        "timing": "Today 3-5 PM",
+        "reasoning": "Hot opportunity, customer prefers WhatsApp, immediate action needed",
+        "confidence": 0.94,
+        "messageTemplate": "Hi Meera! I've prepared a comprehensive child education plan for Diya and Rohan, along with your coverage upgrade options. Perfect time to secure their future. Shall we discuss today?",
+        "urgency": "critical"
+      }
+    }
+  },
+  {
+    "id": "cust-003",
+    "name": "Vikram Singh",
+    "age": 52,
+    "gender": "Male",
+    "dateOfBirth": "1972-11-08",
+    "email": "vikram.singh@example.com",
+    "phone": "+91-9876503456",
+    "location": "Jaipur, Rajasthan",
+    "address": "12 MI Road, Jaipur",
+    "isHNI": true,
+    "tags": ["existing-customer", "payment-failure", "high-value", "HNI"],
+    "crossSellOpportunities": ["Pension Plans"],
+    "upSellOpportunities": [],
+    "premium": 55000,
+    "lastInteractionSummary": "Payment failed due to bank issue. Customer requested 10-day extension.",
+    "lastInteractionDate": "2024-11-14T09:30:00Z",
+    "assignedTo": "user-1",
+    "lat": 26.9124,
+    "lng": 75.7873,
+    "proposerDetails": {
+      "name": "Vikram Singh",
+      "relationship": "Self",
+      "age": 52,
+      "gender": "Male",
+      "dateOfBirth": "1972-11-08"
+    },
+    "policies": [
+      {
+        "policyNumber": "LIC-2019-3078",
+        "policyType": "Money Back Plan",
+        "productName": "New Money Back Plan - 20 Years",
+        "sumAssured": 20000000,
+        "premium": 55000,
+        "premiumFrequency": "Annual",
+        "tenure": 25,
+        "policyTerm": 25,
+        "paymentTerm": 20,
+        "startDate": "2019-09-20",
+        "maturityDate": "2044-09-20",
+        "renewalDate": "2024-11-20",
+        "status": "Active",
+        "lifeInsured": {
+          "name": "Vikram Singh",
+          "relationship": "Self",
+          "age": 52,
+          "gender": "Male",
+          "dateOfBirth": "1972-11-08"
+        },
+        "riders": ["Critical Illness", "Accidental Death Benefit", "Waiver of Premium"]
+      }
+    ],
+    "familyMembers": [
+      {
+        "name": "Kavita Singh",
+        "relationship": "Spouse",
+        "age": 49,
+        "isDependent": true
+      }
+    ],
+    "followUps": [
+      {
+        "id": "fu-003",
+        "scheduledDate": "2024-11-19T10:00:00Z",
+        "purpose": "Payment Follow-up",
+        "status": "Scheduled",
+        "priority": "High",
+        "notes": "Follow up on payment issue, ensure renewal processed"
+      }
+    ],
+    "keyMoments": [
+      {
+        "id": "km-004",
+        "date": "2024-11-14T09:30:00Z",
+        "type": "concern",
+        "summary": "Payment failed due to bank technical issue",
+        "importance": "high",
+        "context": "Customer called to inform about payment failure",
+        "source": "call"
+      }
+    ],
+    "aiPriority": {
+      "score": 86,
+      "reasoning": ["Payment failure needs immediate attention", "High-value customer at risk", "Good payment history", "Grace period active"],
+      "factors": {"sentimentScore": 0.60, "engagementLevel": 0.75, "recencyScore": 0.85, "responseRate": 0.78},
+      "recommendedAction": "Contact immediately to resolve payment issue and ensure policy continuity",
+      "urgencyLevel": "critical"
+    },
+    "sentiment": {
+      "score": 0.60,
+      "label": "neutral",
+      "confidence": 0.82,
+      "reasoning": "Customer cooperative but concerned about payment issue",
+      "trend": "stable",
+      "lastUpdated": "2024-11-14T09:30:00Z"
+    },
+    "enrichment": {
+      "income": 2500000,
+      "dependents": 1,
+      "existingPolicies": [{"id": "LIC-2019-3078", "type": "Money Back", "premium": 55000}],
+      "creditScore": 765,
+      "riskProfile": "low",
+      "source": "Agent",
+      "referredBy": "Existing Customer",
+      "campaignId": "MONEY_BACK_2019",
+      "pan": "PQRS9012CD",
+      "occupation": "Government Officer",
+      "companyName": "State Government"
+    },
+    "engagement": {
+      "responseRate": 78,
+      "avgResponseTime": "4 hours",
+      "preferredContactTime": "11 AM - 1 PM",
+      "communicationChannel": "call",
+      "lastSeen": "2024-11-14T10:00:00Z"
+    },
+    "aiSuggestions": {
+      "nextBestAction": {
+        "action": "call",
+        "timing": "Tomorrow 11 AM",
+        "reasoning": "Payment failure requires urgent attention, customer prefers calls",
+        "confidence": 0.86,
+        "messageTemplate": "Hi Vikram! Following up on the payment issue. I've arranged the 10-day extension as requested. Let me know if you need any assistance with the payment process.",
+        "urgency": "critical"
+      }
+    }
+  },
+  {
+    "id": "cust-004",
+    "name": "Anita Deshmukh",
+    "age": 41,
+    "gender": "Female",
+    "dateOfBirth": "1983-05-30",
+    "email": "anita.deshmukh@example.com",
+    "phone": "+91-9876504567",
     "location": "Pune, Maharashtra",
-    "address": "456 FC Road, Shivajinagar, Pune",
-    "temperature": "warm",
-    "tags": [
-      "renewal-due",
-      "existing-customer"
-    ],
-    "productInterest": [
-      "Whole Life Plan",
-      "Money Back Plans"
-    ],
-    "premium": 18000,
-    "policyNumber": "POL-2023-001",
-    "conversionProbability": 62,
-    "lastInteractionSummary": "Policy renewal discussion. Considering upgrading health coverage.",
-    "lastInteractionDate": "2024-11-10T14:20:00Z",
+    "address": "56 Koregaon Park, Pune",
+    "isHNI": false,
+    "tags": ["existing-customer", "cross-sell-opportunity", "Non-HNI"],
+    "crossSellOpportunities": ["Health Insurance"],
+    "upSellOpportunities": [],
+    "premium": 28000,
+    "lastInteractionSummary": "Annual review completed. Customer interested in health insurance add-on.",
+    "lastInteractionDate": "2024-11-12T16:00:00Z",
     "assignedTo": "user-1",
     "lat": 18.5204,
-    "lng": 73.8567
+    "lng": 73.8567,
+    "proposerDetails": {
+      "name": "Anita Deshmukh",
+      "relationship": "Self",
+      "age": 41,
+      "gender": "Female",
+      "dateOfBirth": "1983-05-30"
+    },
+    "policies": [
+      {
+        "policyNumber": "LIC-2022-4156",
+        "policyType": "Term Life",
+        "productName": "Tech Term",
+        "sumAssured": 12000000,
+        "premium": 28000,
+        "premiumFrequency": "Annual",
+        "tenure": 25,
+        "policyTerm": 25,
+        "paymentTerm": 25,
+        "startDate": "2022-03-10",
+        "maturityDate": "2047-03-10",
+        "renewalDate": "2025-03-10",
+        "status": "Active",
+        "lifeInsured": {
+          "name": "Anita Deshmukh",
+          "relationship": "Self",
+          "age": 41,
+          "gender": "Female",
+          "dateOfBirth": "1983-05-30"
+        },
+        "riders": ["Accidental Death Benefit"]
+      }
+    ],
+    "familyMembers": [
+      {
+        "name": "Rahul Deshmukh",
+        "relationship": "Spouse",
+        "age": 43,
+        "isDependent": false
+      },
+      {
+        "name": "Isha Deshmukh",
+        "relationship": "Daughter",
+        "age": 14,
+        "isDependent": true
+      }
+    ],
+    "followUps": [
+      {
+        "id": "fu-004",
+        "scheduledDate": "2024-11-22T14:00:00Z",
+        "purpose": "Cross-sell: Health Insurance",
+        "status": "Scheduled",
+        "priority": "Medium",
+        "notes": "Present health insurance options for family coverage"
+      }
+    ],
+    "keyMoments": [
+      {
+        "id": "km-005",
+        "date": "2024-11-12T16:00:00Z",
+        "type": "opportunity",
+        "summary": "Customer expressed concern about rising medical costs, interested in health coverage",
+        "importance": "medium",
+        "context": "Annual policy review",
+        "source": "email"
+      }
+    ],
+    "aiPriority": {
+      "score": 76,
+      "reasoning": ["Cross-sell opportunity identified", "Customer expressed clear need", "Good engagement history", "Stable financial profile"],
+      "factors": {"sentimentScore": 0.70, "engagementLevel": 0.75, "recencyScore": 0.75, "responseRate": 0.80},
+      "recommendedAction": "Present comprehensive health insurance options for family",
+      "urgencyLevel": "medium"
+    },
+    "sentiment": {
+      "score": 0.70,
+      "label": "positive",
+      "confidence": 0.85,
+      "reasoning": "Customer satisfied with current policy, open to additional products",
+      "trend": "stable",
+      "lastUpdated": "2024-11-12T16:00:00Z"
+    },
+    "enrichment": {
+      "income": 1500000,
+      "dependents": 1,
+      "existingPolicies": [{"id": "LIC-2022-4156", "type": "Term Life", "premium": 28000}],
+      "creditScore": 755,
+      "riskProfile": "low",
+      "source": "Website",
+      "referredBy": null,
+      "campaignId": "TERM_LIFE_2022",
+      "pan": "EFGH3456IJ",
+      "occupation": "IT Professional",
+      "companyName": "Infosys Technologies"
+    },
+    "engagement": {
+      "responseRate": 80,
+      "avgResponseTime": "2 hours",
+      "preferredContactTime": "6-8 PM",
+      "communicationChannel": "email",
+      "lastSeen": "2024-11-12T18:00:00Z"
+    },
+    "aiSuggestions": {
+      "nextBestAction": {
+        "action": "email",
+        "timing": "This week",
+        "reasoning": "Customer prefers email, cross-sell opportunity, not urgent",
+        "confidence": 0.76,
+        "messageTemplate": "Hi Anita! Following up on our discussion about health insurance. I've prepared comprehensive family health coverage options that complement your term life policy. Can we schedule a call to discuss?",
+        "urgency": "medium"
+      }
+    }
   },
   {
-    "id": "lead-3",
-    "name": "Sneha Reddy",
-    "age": 29,
-    "email": "sneha.reddy@example.com",
-    "phone": "+91-9876543213",
-    "location": "Bangalore, Karnataka",
-    "address": "789 Indiranagar, Bangalore",
-    "temperature": "cold",
-    "tags": [
-      "new-lead",
-      "price-sensitive"
-    ],
-    "productInterest": [
-      "Term Assurance Plans"
-    ],
-    "premium": 12000,
-    "conversionProbability": 35,
-    "lastInteractionSummary": "Initial contact. Requested quotes but concerned about premium costs.",
-    "lastInteractionDate": "2024-11-08T09:15:00Z",
-    "assignedTo": "user-2",
-    "lat": 12.9716,
-    "lng": 77.5946
-  },
-  {
-    "id": "lead-4",
-    "name": "Rahul Mehta",
-    "age": 38,
-    "email": "rahul.mehta@example.com",
-    "phone": "+91-9876543214",
-    "location": "Delhi, NCR",
-    "address": "321 Connaught Place, New Delhi",
-    "temperature": "hot",
-    "tags": [
-      "high-value",
-      "urgent",
-      "family-plan"
-    ],
-    "productInterest": [
-      "Endowment Plans",
-      "Whole Life Plan",
-      "Money Back Plans"
-    ],
-    "premium": 45000,
-    "conversionProbability": 85,
-    "lastInteractionSummary": "Ready to purchase comprehensive family plan. Needs proposal by tomorrow.",
-    "lastInteractionDate": "2024-11-13T16:45:00Z",
+    "id": "cust-005",
+    "name": "Suresh Iyer",
+    "age": 58,
+    "gender": "Male",
+    "dateOfBirth": "1966-02-14",
+    "email": "suresh.iyer@example.com",
+    "phone": "+91-9876505678",
+    "location": "Chennai, Tamil Nadu",
+    "address": "89 T Nagar, Chennai",
+    "isHNI": false,
+    "tags": ["existing-customer", "low-engagement", "Non-HNI"],
+    "crossSellOpportunities": [],
+    "upSellOpportunities": [],
+    "premium": 40000,
+    "lastInteractionSummary": "Customer has been unresponsive to recent communication attempts.",
+    "lastInteractionDate": "2024-10-20T10:00:00Z",
     "assignedTo": "user-1",
-    "lat": 28.6139,
-    "lng": 77.209
-  },
-  {
-    "id": "lead-1763193741",
-    "name": "aakash",
-    "phone": "5600954",
-    "email": "",
-    "location": "",
-    "address": "",
-    "age": null,
-    "temperature": "cold",
-    "tags": [
-      "new-lead"
+    "lat": 13.0827,
+    "lng": 80.2707,
+    "proposerDetails": {
+      "name": "Suresh Iyer",
+      "relationship": "Self",
+      "age": 58,
+      "gender": "Male",
+      "dateOfBirth": "1966-02-14"
+    },
+    "policies": [
+      {
+        "policyNumber": "LIC-2018-5234",
+        "policyType": "Pension Plan",
+        "productName": "Jeevan Akshay VII",
+        "sumAssured": 10000000,
+        "premium": 40000,
+        "premiumFrequency": "Annual",
+        "tenure": 15,
+        "policyTerm": 15,
+        "paymentTerm": 10,
+        "startDate": "2018-08-15",
+        "maturityDate": "2033-08-15",
+        "renewalDate": "2025-08-15",
+        "status": "Active",
+        "lifeInsured": {
+          "name": "Suresh Iyer",
+          "relationship": "Self",
+          "age": 58,
+          "gender": "Male",
+          "dateOfBirth": "1966-02-14"
+        },
+        "riders": []
+      }
     ],
-    "productInterest": [],
-    "premium": 0,
-    "conversionProbability": 0,
-    "lastInteractionSummary": "New lead created",
-    "lastInteractionDate": "2025-11-15T13:32:21.683752",
-    "assignedTo": "user-1"
+    "familyMembers": [
+      {
+        "name": "Lakshmi Iyer",
+        "relationship": "Spouse",
+        "age": 55,
+        "isDependent": true
+      }
+    ],
+    "followUps": [
+      {
+        "id": "fu-005",
+        "scheduledDate": "2024-11-18T11:00:00Z",
+        "purpose": "Re-engagement Call",
+        "status": "Scheduled",
+        "priority": "Low",
+        "notes": "Attempt to re-engage customer, check satisfaction"
+      }
+    ],
+    "keyMoments": [],
+    "aiPriority": {
+      "score": 42,
+      "reasoning": ["Low engagement recently", "Long-standing customer", "Renewal far away", "Needs re-engagement"],
+      "factors": {"sentimentScore": 0.30, "engagementLevel": 0.35, "recencyScore": 0.40, "responseRate": 0.45},
+      "recommendedAction": "Schedule re-engagement call to check satisfaction and needs",
+      "urgencyLevel": "low"
+    },
+    "sentiment": {
+      "score": 0.30,
+      "label": "neutral",
+      "confidence": 0.65,
+      "reasoning": "Customer unresponsive, unclear satisfaction level",
+      "trend": "declining",
+      "lastUpdated": "2024-10-20T10:00:00Z"
+    },
+    "enrichment": {
+      "income": 1200000,
+      "dependents": 1,
+      "existingPolicies": [{"id": "LIC-2018-5234", "type": "Pension", "premium": 40000}],
+      "creditScore": 740,
+      "riskProfile": "low",
+      "source": "Branch",
+      "referredBy": null,
+      "campaignId": "PENSION_2018",
+      "pan": "KLMN7890OP",
+      "occupation": "Retired",
+      "companyName": "N/A"
+    },
+    "engagement": {
+      "responseRate": 45,
+      "avgResponseTime": "2 days",
+      "preferredContactTime": "10 AM - 12 PM",
+      "communicationChannel": "call",
+      "lastSeen": "2024-10-20T10:30:00Z"
+    },
+    "aiSuggestions": {
+      "nextBestAction": {
+        "action": "call",
+        "timing": "This week 10-12 PM",
+        "reasoning": "Low engagement needs personal touch, customer prefers calls",
+        "confidence": 0.42,
+        "messageTemplate": "Hi Suresh! It's been a while since we connected. I wanted to check in and see how everything is going with your pension plan. Is there anything I can help you with?",
+        "urgency": "low"
+      }
+    }
   }
 ]

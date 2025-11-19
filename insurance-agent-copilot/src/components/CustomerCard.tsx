@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { User, MapPin, Phone, MessageCircle, Mail, TrendingUp, TrendingDown, Minus, Zap } from 'lucide-react';
+import { User, MapPin, Phone, MessageCircle, TrendingUp, TrendingDown, Minus, Zap, Shield } from 'lucide-react';
 import CallPopup from './CallPopup';
 
 interface Customer {
@@ -49,9 +49,6 @@ interface Customer {
     };
   };
 }
-
-// Alias for compatibility
-type Lead = Customer;
 
 interface CustomerCardProps {
   customer: Customer;
@@ -178,17 +175,87 @@ export default function CustomerCard({ customer, onClick }: CustomerCardProps) {
             </div>
           </div>
 
-          {/* Product Interest */}
-          {lead.productInterest && lead.productInterest.length > 0 && (
+          {/* Policies - Simple Box */}
+          {(lead as any).policies && (lead as any).policies.length > 0 && (
+            <div className="mb-3 p-3 bg-primary/10 rounded-lg border border-primary/30">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-1.5">
+                  <Shield className="w-3.5 h-3.5 text-primary" />
+                  <span className="text-xs font-semibold text-primary-content">
+                    {(lead as any).policies.length} {(lead as any).policies.length === 1 ? 'Policy' : 'Policies'}
+                  </span>
+                </div>
+                {(lead as any).isHNI && (
+                  <span className="px-2 py-0.5 bg-yellow-500/20 text-yellow-600 dark:text-yellow-400 rounded-full text-[9px] font-bold border border-yellow-500/30">
+                    HNI
+                  </span>
+                )}
+              </div>
+              
+              <div className="space-y-1.5">
+                {(lead as any).policies.map((policy: any) => (
+                  <div 
+                    key={policy.policyNumber}
+                    className="flex items-center justify-between text-xs"
+                  >
+                    <div className="flex-1 min-w-0 mr-2">
+                      <div className="text-primary-content font-medium truncate">
+                        {policy.productName || policy.policyType}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <div className="text-right">
+                        <div className="text-green-400 font-semibold">₹{(policy.sumAssured / 100000).toFixed(0)}L</div>
+                        <div className="text-[9px] text-secondary-content">₹{(policy.premium / 1000).toFixed(0)}K/yr</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Customer Details - Compact */}
+          <div className="mb-2 flex items-center gap-3 text-xs text-secondary-content">
+            <div className="flex items-center gap-1">
+              <span>{(lead as any).gender || 'N/A'}</span>
+            </div>
+            {(lead as any).enrichment?.income && (
+              <>
+                <span>•</span>
+                <div className="flex items-center gap-1">
+                  <span>₹{((lead as any).enrichment.income / 100000).toFixed(1)}L</span>
+                </div>
+              </>
+            )}
+            {(lead as any).familyMembers && (lead as any).familyMembers.length > 0 && (
+              <>
+                <span>•</span>
+                <div className="flex items-center gap-1">
+                  <span>{(lead as any).familyMembers.filter((m: any) => m.isDependent).length} dependent{(lead as any).familyMembers.filter((m: any) => m.isDependent).length !== 1 ? 's' : ''}</span>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Cross-sell & Up-sell Opportunities */}
+          {((lead as any).crossSellOpportunities?.length > 0 || (lead as any).upSellOpportunities?.length > 0) && (
             <div className="mb-2">
               <div className="flex items-center gap-1 flex-wrap">
-                <span className="text-xs text-secondary-content">Interested in:</span>
-                {lead.productInterest.map((product, index) => (
+                {(lead as any).crossSellOpportunities?.slice(0, 2).map((product: string, index: number) => (
                   <span
-                    key={index}
-                    className="px-2 py-0.5 bg-primary/20 text-primary rounded-md text-xs"
+                    key={`cross-${index}`}
+                    className="px-2 py-0.5 bg-semantic-success/20 text-semantic-success rounded-md text-[10px] border border-semantic-success/30"
                   >
-                    {product}
+                    📈 {product}
+                  </span>
+                ))}
+                {(lead as any).upSellOpportunities?.slice(0, 1).map((product: string, index: number) => (
+                  <span
+                    key={`up-${index}`}
+                    className="px-2 py-0.5 bg-primary/20 text-primary rounded-md text-[10px] border border-primary/30"
+                  >
+                    ⬆️ {product}
                   </span>
                 ))}
               </div>
@@ -228,7 +295,7 @@ export default function CustomerCard({ customer, onClick }: CustomerCardProps) {
           </div>
 
           {/* Action Buttons */}
-          <div className="grid grid-cols-2 gap-2 mb-2">
+          <div className="grid grid-cols-4 gap-2">
             <button 
               onClick={(e) => { 
                 e.stopPropagation(); 
@@ -269,13 +336,14 @@ export default function CustomerCard({ customer, onClick }: CustomerCardProps) {
             <button 
               onClick={(e) => { 
                 e.stopPropagation(); 
-                window.location.href = `/ai?action=analyze&leadId=${lead.id}&leadName=${encodeURIComponent(lead.name)}&leadInfo=${encodeURIComponent(JSON.stringify({
+                window.location.href = `/ai?action=analyze&customerId=${lead.id}&customerName=${encodeURIComponent(lead.name)}&customerInfo=${encodeURIComponent(JSON.stringify({
                   age: lead.age,
                   location: lead.location,
-                  productInterest: lead.productInterest,
-                  temperature: lead.temperature,
+                  policies: (lead as any).policies,
+                  crossSellOpportunities: (lead as any).crossSellOpportunities,
+                  upSellOpportunities: (lead as any).upSellOpportunities,
+                  isHNI: (lead as any).isHNI,
                   lastInteraction: lead.lastInteractionSummary,
-                  conversionProbability: lead.conversionProbability,
                   aiPriority: lead.aiPriority,
                   sentiment: lead.sentiment,
                   enrichment: lead.enrichment,

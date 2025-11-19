@@ -11,8 +11,8 @@ const navItems = [
   { id: 'ai', label: 'AI', icon: Sparkles, route: '/ai', isExternal: false },
   { id: 'leads', label: 'Leads', icon: Users, route: '/leads', isExternal: false },
   { id: 'customers', label: 'Customers', icon: Users, route: '/customers', isExternal: false },
-  { id: 'tasks', label: 'Tasks', icon: CheckSquare, route: '/tasks', isExternal: false },
-  { id: 'notifications', label: 'Alerts', icon: Bell, route: '/notifications', isExternal: false },
+  // { id: 'tasks', label: 'Tasks', icon: CheckSquare, route: '/tasks', isExternal: false },
+  // { id: 'notifications', label: 'Alerts', icon: Bell, route: '/notifications', isExternal: false },
 ];
 
 export default function BottomNavigation({ notificationCount }: BottomNavigationProps) {

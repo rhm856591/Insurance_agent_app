@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Phone, MessageCircle, Mail, MapPin, Calendar, Tag, Zap, Target } from 'lucide-react';
+import { ArrowLeft, Phone, MessageCircle, Mail, MapPin, Calendar, Tag, Zap, Target, AlertCircle, DollarSign, RefreshCw, TrendingUp, User, Heart, UserCircle, Shield, Wallet, Infinity, Banknote, UserCheck, FileText, CheckCircle, ArrowUp } from 'lucide-react';
 import { motion } from 'framer-motion';
 import SentimentGraph from '../components/SentimentGraph';
-import ConversionGauge from '../components/ConversionGauge';
 import CommunicationHub from '../components/CommunicationHub';
 import CallPopup from '../components/CallPopup';
 import BottomNavigation from '../components/BottomNavigation';
-import ProductAssignment from '../components/ProductAssignment';
-import customersData from '../data/mock/customers_enhanced.json';
+import RenewalCountdown from '../components/RenewalCountdown';
+import PolicyPortfolio from '../components/PolicyPortfolio';
+import customersData from '../data/mock/customers.json';
 import interactionsData from '../data/mock/interactions.json';
 import { messageService, NewMessage } from '../services/messageService';
 
@@ -91,19 +91,6 @@ export default function CustomerProfilePage() {
     { date: '2024-11-13', score: 0.8, label: 'Nov 13' },
   ];
 
-  const getTemperatureColor = (temp: string) => {
-    switch (temp) {
-      case 'hot':
-        return 'bg-semantic-error/20 text-semantic-error border-semantic-error/30';
-      case 'warm':
-        return 'bg-semantic-warning/20 text-semantic-warning border-semantic-warning/30';
-      case 'cold':
-        return 'bg-semantic-info/20 text-semantic-info border-semantic-info/30';
-      default:
-        return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
-    }
-  };
-
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       month: 'short',
@@ -119,12 +106,50 @@ export default function CustomerProfilePage() {
       case 'call':
         return <Phone size={16} />;
       case 'message':
+      case 'whatsapp':
         return <MessageCircle size={16} />;
       case 'email':
         return <Mail size={16} />;
+      case 'renewal-reminder':
+        return <RefreshCw size={16} />;
+      case 'payment-update':
+      case 'payment-failure':
+        return <DollarSign size={16} />;
+      case 'cross-sell':
+      case 'up-sell':
+        return <TrendingUp size={16} />;
       default:
         return <Calendar size={16} />;
     }
+  };
+
+  const getInteractionColor = (type: string) => {
+    switch (type) {
+      case 'renewal-reminder':
+        return 'bg-semantic-warning/20 text-semantic-warning';
+      case 'payment-failure':
+        return 'bg-semantic-error/20 text-semantic-error';
+      case 'cross-sell':
+      case 'up-sell':
+        return 'bg-semantic-success/20 text-semantic-success';
+      case 'call':
+        return 'bg-semantic-success/20 text-semantic-success';
+      case 'message':
+      case 'whatsapp':
+        return 'bg-green-500/20 text-green-400';
+      default:
+        return 'bg-primary/20 text-primary';
+    }
+  };
+
+  const getInteractionCategory = (summary: string, type: string) => {
+    const lowerSummary = summary.toLowerCase();
+    if (lowerSummary.includes('renewal') || lowerSummary.includes('renew')) return 'renewal-reminder';
+    if (lowerSummary.includes('payment') && (lowerSummary.includes('fail') || lowerSummary.includes('bounce'))) return 'payment-failure';
+    if (lowerSummary.includes('payment') || lowerSummary.includes('premium')) return 'payment-update';
+    if (lowerSummary.includes('cross-sell') || lowerSummary.includes('additional policy')) return 'cross-sell';
+    if (lowerSummary.includes('upgrade') || lowerSummary.includes('increase coverage')) return 'up-sell';
+    return type;
   };
 
   return (
@@ -134,7 +159,7 @@ export default function CustomerProfilePage() {
         <div className="sticky top-0 z-10 glass-effect border-b border-dark-border px-4 py-3">
           <div className="flex items-center gap-4">
             <button
-              onClick={() => navigate('/leads')}
+              onClick={() => navigate('/customers')}
               className="w-10 h-10 rounded-full glass-effect flex items-center justify-center hover:border-primary/50 transition-all"
             >
               <ArrowLeft className="w-5 h-5 text-gray-400" />
@@ -143,9 +168,15 @@ export default function CustomerProfilePage() {
               <h1 className="text-xl font-bold text-white">{lead.name}</h1>
               <p className="text-sm text-gray-400">{lead.location}</p>
             </div>
-            <div className={`px-3 py-1 rounded-full text-xs font-medium border ${getTemperatureColor(lead.temperature)}`}>
-              {lead.temperature.toUpperCase()}
-            </div>
+            {(lead as any).isHNI !== undefined && (
+              <div className={`px-3 py-1 rounded-full text-xs font-medium border ${
+                (lead as any).isHNI 
+                  ? 'bg-yellow-500/20 text-yellow-600 dark:text-yellow-400 border-yellow-500/30'
+                  : 'bg-gray-500/20 text-gray-400 border-gray-500/30'
+              }`}>
+                {(lead as any).isHNI ? 'HNI' : 'Non-HNI'}
+              </div>
+            )}
           </div>
         </div>
 
@@ -211,10 +242,11 @@ export default function CustomerProfilePage() {
                       const aiParams = {
                         age: lead.age,
                         location: lead.location,
-                        productInterest: lead.productInterest,
-                        temperature: lead.temperature,
+                        policies: (lead as any).policies,
+                        crossSellOpportunities: (lead as any).crossSellOpportunities,
+                        upSellOpportunities: (lead as any).upSellOpportunities,
+                        isHNI: (lead as any).isHNI,
                         lastInteraction: lead.lastInteractionSummary,
-                        conversionProbability: lead.conversionProbability,
                         aiPriority: (lead as any).aiPriority,
                         sentiment: (lead as any).sentiment,
                         enrichment: (lead as any).enrichment,
@@ -240,25 +272,88 @@ export default function CustomerProfilePage() {
                 </div>
               </div>
 
-              {/* Lead Details */}
+              {/* Customer Details */}
               <div className="glass-effect rounded-xl p-4">
-                <h3 className="text-primary-content font-medium mb-3 text-sm">Lead Information</h3>
+                <h3 className="text-primary-content font-medium mb-3 text-sm">Customer Information</h3>
+                
+                {/* Quick Policy Stats */}
+                {(lead as any).policies && (lead as any).policies.length > 0 && (
+                  <div className="mb-3 p-3 bg-gradient-to-br from-primary/20 to-primary/10 rounded-lg border border-primary/30">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <div className="text-[10px] text-secondary-content mb-0.5">Active Policies</div>
+                        <div className="text-primary font-bold text-lg">
+                          {(lead as any).policies.filter((p: any) => p.status === 'Active').length}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-secondary-content mb-0.5">Total Coverage</div>
+                        <div className="text-primary font-bold text-lg">
+                          ₹{((lead as any).policies.reduce((sum: number, p: any) => sum + p.sumAssured, 0) / 10000000).toFixed(1)}Cr
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-secondary-content mb-0.5">Annual Premium</div>
+                        <div className="text-primary-content font-medium text-sm">
+                          ₹{((lead as any).policies.reduce((sum: number, p: any) => {
+                            const frequencyMap: { [key: string]: number } = {
+                              'Monthly': 12,
+                              'Quarterly': 4,
+                              'Half-Yearly': 2,
+                              'Annual': 1
+                            };
+                            const multiplier = frequencyMap[p.premiumFrequency] || 1;
+                            return sum + (p.premium * multiplier);
+                          }, 0)).toLocaleString()}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-secondary-content mb-0.5">Customer Since</div>
+                        <div className="text-primary-content font-medium text-sm">
+                          {new Date((lead as any).policies.sort((a: any, b: any) => 
+                            new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+                          )[0].startDate).getFullYear()}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <div className="text-[10px] text-secondary-content mb-0.5">Age</div>
                     <div className="text-primary-content text-sm">{lead.age} years</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-secondary-content mb-0.5">Phone</div>
-                    <div className="text-primary-content text-sm">{lead.phone}</div>
+                    <div className="text-[10px] text-secondary-content mb-0.5">Phone (Masked)</div>
+                    <div className="text-primary-content text-sm font-mono">****{lead.phone.slice(-4)}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-secondary-content mb-0.5">Email</div>
-                    <div className="text-primary-content text-xs truncate">{lead.email}</div>
+                    <div className="text-[10px] text-secondary-content mb-0.5">Email (Masked)</div>
+                    <div className="text-primary-content text-xs truncate">
+                      {lead.email.split('@')[0].substring(0, 2)}***@{lead.email.split('@')[1]}
+                    </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-secondary-content mb-0.5">Source</div>
-                    <div className="text-primary-content text-sm">{(lead as any).enrichment?.source || 'Unknown'}</div>
+                    <div className="text-[10px] text-secondary-content mb-0.5">PAN (Masked)</div>
+                    <div className="text-primary-content text-sm font-mono">
+                      ****{(lead as any).enrichment?.pan?.slice(-4) || 'N/A'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-secondary-content mb-0.5">Income Bracket</div>
+                    <div className="text-primary-content text-sm">
+                      {(lead as any).enrichment?.income 
+                        ? `₹${((lead as any).enrichment.income / 100000).toFixed(1)}L`
+                        : 'N/A'
+                      }
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-secondary-content mb-0.5">Best Time to Contact</div>
+                    <div className="text-primary-content text-sm">
+                      {(lead as any).engagement?.preferredContactTime || 'Anytime'}
+                    </div>
                   </div>
                 </div>
 
@@ -274,21 +369,212 @@ export default function CustomerProfilePage() {
                   <div className="mt-3 pt-3 border-t border-dark-border">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <Tag size={14} className="text-secondary-content" />
-                      {lead.tags.slice(0, 4).map((tag, index) => (
-                        <span
-                          key={index}
-                          className="px-2 py-0.5 dark:bg-dark-hover light:bg-gray-200 rounded-md text-[10px] text-secondary-content"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                      {lead.tags.length > 4 && (
-                        <span className="text-[10px] text-secondary-content">+{lead.tags.length - 4}</span>
-                      )}
+                      {lead.tags.map((tag, index) => {
+                        const isUrgent = ['renewal-due', 'payment-failure', 'follow-up'].includes(tag);
+                        const isOpportunity = ['cross-sell-opportunity', 'up-sell-opportunity'].includes(tag);
+                        return (
+                          <span
+                            key={index}
+                            className={`px-2 py-0.5 rounded-md text-[10px] ${
+                              isUrgent 
+                                ? 'bg-semantic-error/20 text-semantic-error border border-semantic-error/30'
+                                : isOpportunity
+                                ? 'bg-semantic-success/20 text-semantic-success border border-semantic-success/30'
+                                : 'dark:bg-dark-hover light:bg-gray-200 text-secondary-content'
+                            }`}
+                          >
+                            {tag}
+                          </span>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
               </div>
+
+              {/* Family Members */}
+              {(lead as any).familyMembers && (lead as any).familyMembers.length > 0 && (
+                <div className="glass-effect rounded-xl p-4">
+                  <h3 className="text-primary-content font-medium mb-3 text-sm">Family Members</h3>
+                  <div className="space-y-2">
+                    {(lead as any).familyMembers.map((member: any, index: number) => {
+                      const memberPolicies = (lead as any).policies?.filter((p: any) => 
+                        p.lifeInsured?.name === member.name
+                      ) || [];
+                      const hasCoverage = memberPolicies.length > 0;
+                      
+                      return (
+                        <div 
+                          key={index} 
+                          className={`p-3 rounded-lg border ${
+                            hasCoverage 
+                              ? 'bg-green-500/10 border-green-500/30' 
+                              : 'bg-orange-500/10 border-orange-500/30'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between">
+                            <div className="flex items-start gap-3">
+                              <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                                hasCoverage ? 'bg-green-500/20' : 'bg-orange-500/20'
+                              }`}>
+                                {member.relationship === 'Spouse' ? <Heart className="w-5 h-5 text-pink-400" /> :
+                                 member.relationship === 'Son' ? <User className="w-5 h-5 text-blue-400" /> :
+                                 member.relationship === 'Daughter' ? <User className="w-5 h-5 text-pink-400" /> :
+                                 member.relationship === 'Father' ? <User className="w-5 h-5 text-gray-400" /> :
+                                 member.relationship === 'Mother' ? <User className="w-5 h-5 text-purple-400" /> : 
+                                 <UserCircle className="w-5 h-5 text-gray-400" />}
+                              </div>
+                              <div>
+                                <div className="text-sm font-medium text-primary-content">{member.name}</div>
+                                <div className="text-xs text-secondary-content">
+                                  {member.relationship} • {member.age} years
+                                  {member.isDependent && ' • Dependent'}
+                                </div>
+                                {hasCoverage && (
+                                  <div className="mt-1 text-xs text-green-400 flex items-center gap-1">
+                                    <CheckCircle className="w-3 h-3" />
+                                    Covered under {memberPolicies.length} {memberPolicies.length === 1 ? 'policy' : 'policies'}
+                                  </div>
+                                )}
+                                {!hasCoverage && (
+                                  <div className="mt-1 text-xs text-orange-400">
+                                    ⚠️ No coverage - Cross-sell opportunity
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            {hasCoverage && (
+                              <div className="text-right">
+                                <div className="text-xs font-medium text-green-400">
+                                  ₹{(memberPolicies.reduce((sum: number, p: any) => sum + p.sumAssured, 0) / 10000000).toFixed(1)}Cr
+                                </div>
+                                <div className="text-[10px] text-secondary-content">coverage</div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  
+                  {/* Family Protection Score */}
+                  <div className="mt-3 p-3 bg-primary/10 rounded-lg border border-primary/30">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs text-secondary-content">Family Protection Score</span>
+                      <span className="text-sm font-bold text-primary">
+                        {Math.round(((lead as any).familyMembers.filter((m: any) => 
+                          (lead as any).policies?.some((p: any) => p.lifeInsured?.name === m.name)
+                        ).length / (lead as any).familyMembers.length) * 100)}%
+                      </span>
+                    </div>
+                    <div className="w-full h-2 bg-dark-hover rounded-full overflow-hidden">
+                      <div 
+                        className="h-full bg-gradient-to-r from-primary to-green-500 transition-all"
+                        style={{ 
+                          width: `${((lead as any).familyMembers.filter((m: any) => 
+                            (lead as any).policies?.some((p: any) => p.lifeInsured?.name === m.name)
+                          ).length / (lead as any).familyMembers.length) * 100}%` 
+                        }}
+                      />
+                    </div>
+                    <div className="mt-2 text-[10px] text-secondary-content">
+                      {(lead as any).familyMembers.filter((m: any) => 
+                        (lead as any).policies?.some((p: any) => p.lifeInsured?.name === m.name)
+                      ).length} of {(lead as any).familyMembers.length} family members covered
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Renewal & Payment Alerts */}
+              {(lead.tags.includes('renewal-due') || lead.tags.includes('payment-failure')) && (
+                <div className="glass-effect rounded-xl p-4 border-2 border-semantic-error/30">
+                  <div className="flex items-center gap-2 mb-3">
+                    <AlertCircle className="w-5 h-5 text-semantic-error" />
+                    <h3 className="text-semantic-error font-medium text-sm">Action Required</h3>
+                  </div>
+                  
+                  {lead.tags.includes('renewal-due') && (
+                    <div className="bg-semantic-warning/10 rounded-lg p-3 mb-2">
+                      <div className="flex items-center gap-2 mb-1">
+                        <RefreshCw className="w-4 h-4 text-semantic-warning" />
+                        <span className="text-semantic-warning font-medium text-xs">Renewal Due</span>
+                      </div>
+                      <div className="text-xs text-primary-content">
+                        Policy renewal is due within 30 days. Contact customer to ensure continuity.
+                      </div>
+                      <button className="mt-2 px-3 py-1 bg-semantic-warning/20 text-semantic-warning rounded-lg text-xs hover:bg-semantic-warning/30 transition-colors">
+                        Send Renewal Reminder
+                      </button>
+                    </div>
+                  )}
+
+                  {lead.tags.includes('payment-failure') && (
+                    <div className="bg-semantic-error/10 rounded-lg p-3">
+                      <div className="flex items-center gap-2 mb-1">
+                        <DollarSign className="w-4 h-4 text-semantic-error" />
+                        <span className="text-semantic-error font-medium text-xs">Payment Failed</span>
+                      </div>
+                      <div className="text-xs text-primary-content mb-2">
+                        Last payment attempt failed. Grace period: 15 days remaining.
+                      </div>
+                      <div className="flex gap-2">
+                        <button className="px-3 py-1 bg-semantic-error/20 text-semantic-error rounded-lg text-xs hover:bg-semantic-error/30 transition-colors">
+                          Contact Customer
+                        </button>
+                        <button className="px-3 py-1 bg-primary/20 text-primary rounded-lg text-xs hover:bg-primary/30 transition-colors">
+                          Send Payment Link
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Cross-sell & Up-sell Opportunities */}
+              {(lead.tags.includes('cross-sell-opportunity') || lead.tags.includes('up-sell-opportunity')) && (
+                <div className="glass-effect rounded-xl p-4 border-2 border-semantic-success/30">
+                  <div className="flex items-center gap-2 mb-3">
+                    <TrendingUp className="w-5 h-5 text-semantic-success" />
+                    <h3 className="text-semantic-success font-medium text-sm">Growth Opportunities</h3>
+                  </div>
+                  
+                  {lead.tags.includes('cross-sell-opportunity') && (
+                    <div className="bg-semantic-success/10 rounded-lg p-3 mb-2">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Target className="w-4 h-4 text-semantic-success" />
+                        <span className="text-semantic-success font-medium text-xs">Cross-sell Opportunity</span>
+                      </div>
+                      <div className="text-xs text-primary-content mb-2">
+                        Customer profile suggests interest in Health Insurance and Pension Plans based on age and income.
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <span className="px-2 py-1 bg-semantic-success/20 text-semantic-success rounded text-[10px]">
+                          Health Insurance
+                        </span>
+                        <span className="px-2 py-1 bg-semantic-success/20 text-semantic-success rounded text-[10px]">
+                          Pension Plans
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {lead.tags.includes('up-sell-opportunity') && (
+                    <div className="bg-primary/10 rounded-lg p-3">
+                      <div className="flex items-center gap-2 mb-1">
+                        <TrendingUp className="w-4 h-4 text-primary" />
+                        <span className="text-primary font-medium text-xs">Up-sell Opportunity</span>
+                      </div>
+                      <div className="text-xs text-primary-content mb-2">
+                        Customer's income has increased. Consider upgrading coverage from ₹{lead.premium.toLocaleString()} to ₹{(lead.premium * 1.5).toLocaleString()}/yr.
+                      </div>
+                      <button className="px-3 py-1 bg-primary/20 text-primary rounded-lg text-xs hover:bg-primary/30 transition-colors">
+                        Propose Upgrade
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* AI Suggestions - Detailed */}
               {(lead as any).aiSuggestions && (
@@ -344,39 +630,167 @@ export default function CustomerProfilePage() {
                 </div>
               )}
 
-              {/* Possible Likely Production */}
-              <div className="glass-effect rounded-xl p-4">
-                <h3 className="text-primary-content font-medium mb-3 text-sm">Possible Likely Production</h3>
-                
-                {/* Current Product Interests */}
-                <div className="mb-4">
-                  <div className="text-xs text-secondary-content mb-2">Current Interests</div>
-                  <div className="flex flex-wrap gap-2">
-                    {lead.productInterest && lead.productInterest.length > 0 ? (
-                      lead.productInterest.map((product: string, index: number) => (
-                        <span
-                          key={index}
-                          className="px-3 py-1 bg-primary/20 text-primary rounded-full text-xs"
-                        >
-                          {product}
-                        </span>
-                      ))
-                    ) : (
-                      <span className="text-xs text-gray-500">No products assigned</span>
-                    )}
+              {/* Policy Overview Summary */}
+              {(lead as any).policies && (lead as any).policies.length > 0 && (
+                <div className="glass-effect rounded-xl p-4 mb-4">
+                  <h3 className="text-primary-content font-medium mb-4 text-sm">Policy Overview</h3>
+                  
+                  {/* Summary Stats */}
+                  <div className="grid grid-cols-3 gap-3 mb-4">
+                    <div className="bg-gradient-to-br from-primary/20 to-primary/10 rounded-lg p-3 border border-primary/30">
+                      <div className="text-[10px] text-secondary-content mb-1">Total Policies</div>
+                      <div className="text-2xl font-bold text-primary">{(lead as any).policies.length}</div>
+                    </div>
+                    <div className="bg-gradient-to-br from-green-500/20 to-green-500/10 rounded-lg p-3 border border-green-500/30">
+                      <div className="text-[10px] text-secondary-content mb-1">Total Coverage</div>
+                      <div className="text-lg font-bold text-green-400">
+                        ₹{((lead as any).policies.reduce((sum: number, p: any) => sum + p.sumAssured, 0) / 10000000).toFixed(1)}Cr
+                      </div>
+                    </div>
+                    <div className="bg-gradient-to-br from-blue-500/20 to-blue-500/10 rounded-lg p-3 border border-blue-500/30">
+                      <div className="text-[10px] text-secondary-content mb-1">Annual Premium</div>
+                      <div className="text-lg font-bold text-blue-400">
+                        ₹{((lead as any).policies.reduce((sum: number, p: any) => {
+                          const frequencyMap: { [key: string]: number } = {
+                            'Monthly': 12,
+                            'Quarterly': 4,
+                            'Half-Yearly': 2,
+                            'Annual': 1
+                          };
+                          const multiplier = frequencyMap[p.premiumFrequency] || 1;
+                          return sum + (p.premium * multiplier);
+                        }, 0) / 1000).toFixed(0)}K
+                      </div>
+                    </div>
                   </div>
-                </div>
 
-                {/* Enhanced Product Assignment */}
-                <ProductAssignment 
-                  leadId={lead.id}
-                  currentProducts={lead.productInterest || []}
-                  onProductsUpdate={(products) => {
-                    // Update lead's product interests
-                    console.log('Products updated:', products);
-                  }}
-                />
-              </div>
+                  {/* Policy Type Breakdown */}
+                  <div className="mb-4">
+                    <div className="text-xs text-secondary-content mb-2">Policy Types</div>
+                    <div className="space-y-2">
+                      {Array.from(new Set((lead as any).policies.map((p: any) => p.policyType))).map((type: any) => {
+                        const policiesOfType = (lead as any).policies.filter((p: any) => p.policyType === type);
+                        const totalCoverage = policiesOfType.reduce((sum: number, p: any) => sum + p.sumAssured, 0);
+                        return (
+                          <div key={type} className="flex items-center justify-between p-2 bg-dark-hover rounded-lg">
+                            <div className="flex items-center gap-2">
+                              <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                                {type.toLowerCase().includes('term') ? <Shield className="w-4 h-4 text-blue-400" /> :
+                                 type.toLowerCase().includes('endowment') ? <Wallet className="w-4 h-4 text-green-400" /> :
+                                 type.toLowerCase().includes('whole') ? <Infinity className="w-4 h-4 text-purple-400" /> :
+                                 type.toLowerCase().includes('money back') ? <Banknote className="w-4 h-4 text-yellow-400" /> :
+                                 type.toLowerCase().includes('pension') ? <UserCheck className="w-4 h-4 text-orange-400" /> : 
+                                 <FileText className="w-4 h-4 text-gray-400" />}
+                              </div>
+                              <div>
+                                <div className="text-xs font-medium text-primary-content">{type}</div>
+                                <div className="text-[10px] text-secondary-content">
+                                  {policiesOfType.length} {policiesOfType.length === 1 ? 'policy' : 'policies'}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <div className="text-xs font-medium text-primary">
+                                ₹{(totalCoverage / 10000000).toFixed(1)}Cr
+                              </div>
+                              <div className="text-[10px] text-secondary-content">coverage</div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Family Members Covered */}
+                  {(lead as any).policies.some((p: any) => p.lifeInsured) && (
+                    <div className="mb-4">
+                      <div className="text-xs text-secondary-content mb-2">Family Members Covered</div>
+                      <div className="flex flex-wrap gap-2">
+                        {Array.from(new Set((lead as any).policies
+                          .filter((p: any) => p.lifeInsured)
+                          .map((p: any) => p.lifeInsured.name)))
+                          .map((name: any) => {
+                            const policy = (lead as any).policies.find((p: any) => p.lifeInsured?.name === name);
+                            return (
+                              <div key={name} className="px-3 py-2 bg-primary/10 rounded-lg border border-primary/30">
+                                <div className="text-xs font-medium text-primary-content">{name}</div>
+                                <div className="text-[10px] text-secondary-content">
+                                  {policy?.lifeInsured?.relationship} • {policy?.lifeInsured?.age}y
+                                </div>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Riders Summary */}
+                  {(lead as any).policies.some((p: any) => p.riders && p.riders.length > 0) && (
+                    <div>
+                      <div className="text-xs text-secondary-content mb-2">Active Riders</div>
+                      <div className="flex flex-wrap gap-2">
+                        {Array.from(new Set((lead as any).policies
+                          .flatMap((p: any) => p.riders || [])))
+                          .map((rider: any) => (
+                            <span
+                              key={rider}
+                              className="px-2 py-1 bg-purple-500/20 text-purple-400 rounded text-[10px] border border-purple-500/30 flex items-center gap-1"
+                            >
+                              <CheckCircle className="w-3 h-3" />
+                              {rider}
+                            </span>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Policy Portfolio - Detailed View */}
+              {(lead as any).policies && (lead as any).policies.length > 0 && (
+                <PolicyPortfolio policies={(lead as any).policies} />
+              )}
+
+              {/* Cross-sell & Up-sell Opportunities */}
+              {((lead as any).crossSellOpportunities?.length > 0 || (lead as any).upSellOpportunities?.length > 0) && (
+                <div className="glass-effect rounded-xl p-4">
+                  <h3 className="text-primary-content font-medium mb-3 text-sm">Growth Opportunities</h3>
+                  
+                  {(lead as any).crossSellOpportunities?.length > 0 && (
+                    <div className="mb-3">
+                      <div className="text-xs text-secondary-content mb-2">Cross-sell Opportunities</div>
+                      <div className="flex flex-wrap gap-2">
+                        {(lead as any).crossSellOpportunities.map((product: string, index: number) => (
+                          <span
+                            key={index}
+                            className="px-3 py-1 bg-semantic-success/20 text-semantic-success rounded-full text-xs border border-semantic-success/30 flex items-center gap-1.5"
+                          >
+                            <TrendingUp className="w-3.5 h-3.5" />
+                            {product}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {(lead as any).upSellOpportunities?.length > 0 && (
+                    <div>
+                      <div className="text-xs text-secondary-content mb-2">Up-sell Opportunities</div>
+                      <div className="flex flex-wrap gap-2">
+                        {(lead as any).upSellOpportunities.map((product: string, index: number) => (
+                          <span
+                            key={index}
+                            className="px-3 py-1 bg-primary/20 text-primary rounded-full text-xs border border-primary/30 flex items-center gap-1.5"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                            {product}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
 
 
@@ -387,7 +801,7 @@ export default function CustomerProfilePage() {
                   leadPhone={lead.phone}
                   leadEmail={lead.email}
                   lastInteraction={lead.lastInteractionSummary}
-                  productInterest={lead.productInterest}
+                  productInterest={(lead as any).crossSellOpportunities || []}
                   aiSuggestion={(lead as any).aiSuggestions?.nextBestAction}
                 />
               </div>
@@ -455,50 +869,72 @@ export default function CustomerProfilePage() {
                       )}
 
                       {interactions.length > 0 ? (
-                        interactions.map((interaction) => (
-                          <motion.div
-                            key={interaction.id}
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            className={`flex gap-4 ${(interaction as any).isNew ? 'bg-green-500/5 rounded-lg p-2 border border-green-500/20' : ''}`}
-                          >
-                            <div className="flex-shrink-0">
-                              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                                (interaction as any).isNew 
-                                  ? 'bg-green-500/20 text-green-400' 
-                                  : 'bg-primary/20 text-primary'
-                              }`}>
-                                {getInteractionIcon(interaction.type)}
-                                {(interaction as any).isNew && (
-                                  <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full flex items-center justify-center">
-                                    <span className="text-white text-[8px] font-bold">!</span>
+                        interactions.map((interaction) => {
+                          const category = getInteractionCategory(interaction.summary, interaction.type);
+                          const colorClass = getInteractionColor(category);
+                          
+                          return (
+                            <motion.div
+                              key={interaction.id}
+                              initial={{ opacity: 0, x: -20 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              className={`flex gap-4 ${(interaction as any).isNew ? 'bg-green-500/5 rounded-lg p-2 border border-green-500/20' : ''}`}
+                            >
+                              <div className="flex-shrink-0 relative">
+                                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                                  (interaction as any).isNew 
+                                    ? 'bg-green-500/20 text-green-400' 
+                                    : colorClass
+                                }`}>
+                                  {getInteractionIcon(category)}
+                                  {(interaction as any).isNew && (
+                                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full flex items-center justify-center">
+                                      <span className="text-white text-[8px] font-bold">!</span>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="flex-1">
+                                <div className="flex items-start justify-between mb-1">
+                                  <div className="flex items-center gap-2">
+                                    <h4 className="text-primary-content font-medium capitalize text-xs">
+                                      {category.replace('-', ' ')}
+                                    </h4>
+                                    {(interaction as any).isNew && (
+                                      <span className="px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded-full text-[8px] font-medium">
+                                        NEW
+                                      </span>
+                                    )}
+                                    {category === 'renewal-reminder' && (
+                                      <span className="px-1.5 py-0.5 bg-semantic-warning/20 text-semantic-warning rounded-full text-[8px] font-medium">
+                                        RENEWAL
+                                      </span>
+                                    )}
+                                    {category === 'payment-failure' && (
+                                      <span className="px-1.5 py-0.5 bg-semantic-error/20 text-semantic-error rounded-full text-[8px] font-medium">
+                                        URGENT
+                                      </span>
+                                    )}
+                                    {(category === 'cross-sell' || category === 'up-sell') && (
+                                      <span className="px-1.5 py-0.5 bg-semantic-success/20 text-semantic-success rounded-full text-[8px] font-medium">
+                                        OPPORTUNITY
+                                      </span>
+                                    )}
+                                  </div>
+                                  <span className="text-[10px] text-gray-500">
+                                    {formatDate(interaction.createdAt)}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-secondary-content line-clamp-2">{interaction.summary}</p>
+                                {interaction.duration && (
+                                  <div className="text-[10px] text-gray-500 mt-1">
+                                    Duration: {Math.floor(interaction.duration / 60)} min
                                   </div>
                                 )}
                               </div>
-                            </div>
-                            <div className="flex-1">
-                              <div className="flex items-start justify-between mb-1">
-                                <div className="flex items-center gap-2">
-                                  <h4 className="text-primary-content font-medium capitalize text-xs">{interaction.type}</h4>
-                                  {(interaction as any).isNew && (
-                                    <span className="px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded-full text-[8px] font-medium">
-                                      NEW
-                                    </span>
-                                  )}
-                                </div>
-                                <span className="text-[10px] text-gray-500">
-                                  {formatDate(interaction.createdAt)}
-                                </span>
-                              </div>
-                              <p className="text-xs text-secondary-content line-clamp-2">{interaction.summary}</p>
-                              {interaction.duration && (
-                                <div className="text-[10px] text-gray-500 mt-1">
-                                  Duration: {Math.floor(interaction.duration / 60)} min
-                                </div>
-                              )}
-                            </div>
-                          </motion.div>
-                        ))
+                            </motion.div>
+                          );
+                        })
                       ) : (
                         <div className="text-center py-8 text-gray-400">
                           No interactions yet
@@ -510,27 +946,38 @@ export default function CustomerProfilePage() {
                   {activeTab === 'insights' && (
                     <div className="space-y-3">
                       <div className="text-xs text-secondary-content">
-                        <h4 className="text-primary-content font-medium mb-2 text-sm">Product Interest</h4>
+                        <h4 className="text-primary-content font-medium mb-2 text-sm">Opportunities</h4>
                         <div className="flex flex-wrap gap-2">
-                          {lead.productInterest.map((product, index) => (
+                          {(lead as any).crossSellOpportunities?.map((product: string, index: number) => (
                             <span
-                              key={index}
-                              className="px-3 py-1 bg-primary/20 text-primary rounded-full text-xs"
+                              key={`cross-${index}`}
+                              className="px-3 py-1 bg-semantic-success/20 text-semantic-success rounded-full text-xs inline-flex items-center gap-1.5"
                             >
+                              <TrendingUp className="w-3.5 h-3.5" />
+                              {product}
+                            </span>
+                          ))}
+                          {(lead as any).upSellOpportunities?.map((product: string, index: number) => (
+                            <span
+                              key={`up-${index}`}
+                              className="px-3 py-1 bg-primary/20 text-primary rounded-full text-xs inline-flex items-center gap-1.5"
+                            >
+                              <ArrowUp className="w-3.5 h-3.5" />
                               {product}
                             </span>
                           ))}
                         </div>
                       </div>
 
-                      <div className="pt-3 border-t border-dark-border">
-                        <h4 className="text-primary-content font-medium mb-2 text-sm">Conversion Insights</h4>
-                        <p className="text-xs text-secondary-content">
-                          Based on interaction history and engagement patterns, this lead shows{' '}
-                          {lead.conversionProbability >= 70 ? 'strong' : lead.conversionProbability >= 40 ? 'moderate' : 'low'}{' '}
-                          potential for conversion.
-                        </p>
-                      </div>
+                      {(lead as any).policies && (lead as any).policies.length > 0 && (
+                        <div className="pt-3 border-t border-dark-border">
+                          <h4 className="text-primary-content font-medium mb-2 text-sm">Policy Status</h4>
+                          <p className="text-xs text-secondary-content">
+                            Customer has {(lead as any).policies.length} active {(lead as any).policies.length === 1 ? 'policy' : 'policies'} with total coverage of ₹
+                            {((lead as any).policies.reduce((sum: number, p: any) => sum + p.sumAssured, 0) / 10000000).toFixed(1)}Cr.
+                          </p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -539,10 +986,12 @@ export default function CustomerProfilePage() {
 
             {/* Right Column - Analytics */}
             <div className="space-y-4">
-              <ConversionGauge
-                probability={lead.conversionProbability}
-                confidence={85}
-              />
+              {(lead as any).policies && (lead as any).policies.length > 0 && (lead as any).policies[0].renewalDate && (
+                <RenewalCountdown
+                  renewalDate={(lead as any).policies[0].renewalDate}
+                  policyNumber={(lead as any).policies[0].policyNumber}
+                />
+              )}
 
               <SentimentGraph dataPoints={sentimentData} />
             </div>

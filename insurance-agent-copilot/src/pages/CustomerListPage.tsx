@@ -1,13 +1,13 @@
 import { useState, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, Filter, ArrowLeft, Grid, List, Zap, TrendingUp, Clock } from 'lucide-react';
+import { Search, Filter, ArrowLeft, Grid, List, Zap, TrendingUp, AlertCircle, DollarSign, RefreshCw } from 'lucide-react';
 import { motion } from 'framer-motion';
 import CustomerCard from '../components/CustomerCard';
 import BottomNavigation from '../components/BottomNavigation';
-import customersData from '../data/mock/customers_enhanced.json';
+import customersData from '../data/mock/customers.json';
 
-type FilterType = 'all' | 'hot' | 'warm' | 'cold' | 'followup' | 'renewal' | 'high-value' | 'positive' | 'negative' | 'high-score';
-type ViewMode = 'list' | 'heatmap';
+type FilterType = 'all' | 'followup' | 'renewal' | 'high-value' | 'positive' | 'negative' | 'high-score' | 'payment-failure' | 'cross-sell' | 'up-sell' | 'hni';
+type ViewMode = 'list' | 'heatmap' | 'table';
 
 export default function CustomerListPage() {
   const navigate = useNavigate();
@@ -18,17 +18,16 @@ export default function CustomerListPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
 
-  const filters: { id: FilterType; label: string; count?: number }[] = [
+  const filters: { id: FilterType; label: string; count?: number; icon?: any }[] = [
     { id: 'all', label: 'All Customers' },
-    { id: 'hot', label: 'Hot', count: customersData.filter(l => l.temperature === 'hot').length },
-    { id: 'warm', label: 'Warm', count: customersData.filter(l => l.temperature === 'warm').length },
-    { id: 'cold', label: 'Cold', count: customersData.filter(l => l.temperature === 'cold').length },
-    { id: 'positive', label: 'Positive', count: customersData.filter(l => l.sentiment?.label === 'positive').length },
-    { id: 'negative', label: 'Negative', count: customersData.filter(l => l.sentiment?.label === 'negative').length },
-    { id: 'high-score', label: 'High AI Score', count: customersData.filter(l => (l.aiPriority?.score || 0) >= 80).length },
-    { id: 'followup', label: 'Follow-up', count: customersData.filter(l => l.tags.includes('follow-up')).length },
-    { id: 'renewal', label: 'Renewals', count: customersData.filter(l => l.tags.includes('renewal-due')).length },
+    { id: 'renewal', label: 'Renewals Due', count: customersData.filter(l => l.tags.includes('renewal-due')).length, icon: RefreshCw },
+    { id: 'payment-failure', label: 'Payment Issues', count: customersData.filter(l => l.tags.includes('payment-failure')).length, icon: AlertCircle },
+    { id: 'cross-sell', label: 'Cross-sell', count: customersData.filter(l => (l as any).crossSellOpportunities?.length > 0).length, icon: TrendingUp },
+    { id: 'up-sell', label: 'Up-sell', count: customersData.filter(l => (l as any).upSellOpportunities?.length > 0).length, icon: DollarSign },
     { id: 'high-value', label: 'High Value', count: customersData.filter(l => l.tags.includes('high-value')).length },
+    { id: 'hni', label: 'HNI', count: customersData.filter(l => (l as any).isHNI === true).length },
+    { id: 'followup', label: 'Follow-up', count: customersData.filter(l => l.tags.includes('follow-up')).length },
+    { id: 'high-score', label: 'High AI Score', count: customersData.filter(l => (l.aiPriority?.score || 0) >= 80).length },
   ];
 
   const filteredCustomers = useMemo(() => {
@@ -38,10 +37,6 @@ export default function CustomerListPage() {
     if (activeFilter !== 'all') {
       filtered = filtered.filter(lead => {
         switch (activeFilter) {
-          case 'hot':
-          case 'warm':
-          case 'cold':
-            return lead.temperature === activeFilter;
           case 'positive':
             return lead.sentiment?.label === 'positive';
           case 'negative':
@@ -54,6 +49,14 @@ export default function CustomerListPage() {
             return lead.tags.includes('renewal-due');
           case 'high-value':
             return lead.tags.includes('high-value');
+          case 'payment-failure':
+            return lead.tags.includes('payment-failure');
+          case 'cross-sell':
+            return (lead as any).crossSellOpportunities?.length > 0;
+          case 'up-sell':
+            return (lead as any).upSellOpportunities?.length > 0;
+          case 'hni':
+            return (lead as any).isHNI === true;
           default:
             return true;
         }
@@ -75,10 +78,14 @@ export default function CustomerListPage() {
         customer.location.toLowerCase().includes(query) ||
         customer.tags.some(tag => tag.toLowerCase().includes(query)) ||
         customer.sentiment?.label.toLowerCase().includes(query) ||
-        customer.productInterest?.some(product => product.toLowerCase().includes(query)) ||
+        (customer as any).crossSellOpportunities?.some((product: string) => product.toLowerCase().includes(query)) ||
+        (customer as any).upSellOpportunities?.some((product: string) => product.toLowerCase().includes(query)) ||
+        (customer as any).policies?.[0]?.productName?.toLowerCase().includes(query) ||
+        (customer as any).policies?.[0]?.policyNumber?.toLowerCase().includes(query) ||
         (query.includes('high') && (customer.aiPriority?.score || 0) >= 80) ||
         (query.includes('low') && (customer.aiPriority?.score || 0) < 50) ||
-        (query.includes('urgent') && customer.aiPriority?.urgencyLevel === 'critical')
+        (query.includes('urgent') && customer.aiPriority?.urgencyLevel === 'critical') ||
+        (query.includes('hni') && (customer as any).isHNI === true)
       );
     }
 
@@ -92,6 +99,114 @@ export default function CustomerListPage() {
     if (score >= 60) return 'bg-blue-500';
     return 'bg-gray-500';
   };
+
+  const maskPhone = (phone: string) => {
+    // Show only last 4 digits
+    return phone.replace(/(\+\d{2}-)?\d+(\d{4})/, '****$2');
+  };
+
+  const maskEmail = (email: string) => {
+    const [name, domain] = email.split('@');
+    return `${name.substring(0, 2)}***@${domain}`;
+  };
+
+  const maskPAN = (pan?: string) => {
+    if (!pan) return 'N/A';
+    // Mask first 8 characters, show last 4
+    return `****${pan.slice(-4)}`;
+  };
+
+  const TableView = () => (
+    <div className="glass-effect rounded-xl overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="bg-dark-hover border-b border-dark-border">
+            <tr>
+              <th className="px-3 py-2 text-left text-secondary-content font-medium">Name</th>
+              <th className="px-3 py-2 text-left text-secondary-content font-medium">Policy #</th>
+              <th className="px-3 py-2 text-left text-secondary-content font-medium">Product</th>
+              <th className="px-3 py-2 text-left text-secondary-content font-medium">Mobile</th>
+              <th className="px-3 py-2 text-left text-secondary-content font-medium">Email</th>
+              <th className="px-3 py-2 text-left text-secondary-content font-medium">PAN</th>
+              <th className="px-3 py-2 text-left text-secondary-content font-medium">Income</th>
+              <th className="px-3 py-2 text-left text-secondary-content font-medium">Best Time</th>
+              <th className="px-3 py-2 text-left text-secondary-content font-medium">Tags</th>
+              <th className="px-3 py-2 text-left text-secondary-content font-medium">AI Insight</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredCustomers.map((customer, index) => (
+              <motion.tr
+                key={customer.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.02 }}
+                onClick={() => navigate(`/customers/${customer.id}`)}
+                className="border-b border-dark-border hover:bg-dark-hover cursor-pointer transition-colors"
+              >
+                <td className="px-3 py-3">
+                  <div className="font-medium text-primary-content">{customer.name}</div>
+                  <div className="text-[10px] text-secondary-content">{customer.age} yrs</div>
+                </td>
+                <td className="px-3 py-3 text-primary-content">
+                  {(customer as any).policyNumber || '-'}
+                </td>
+                <td className="px-3 py-3">
+                  <div className="text-primary-content truncate max-w-[120px]">
+                    {(customer as any).policies?.[0]?.productName || (customer as any).policies?.[0]?.policyType || '-'}
+                  </div>
+                  {(customer as any).policies && (customer as any).policies.length > 1 && (
+                    <div className="text-[10px] text-secondary-content">+{(customer as any).policies.length - 1} more</div>
+                  )}
+                </td>
+                <td className="px-3 py-3 text-primary-content font-mono text-[10px]">
+                  {maskPhone(customer.phone)}
+                </td>
+                <td className="px-3 py-3 text-primary-content text-[10px] truncate max-w-[150px]">
+                  {maskEmail(customer.email)}
+                </td>
+                <td className="px-3 py-3 text-primary-content font-mono text-[10px]">
+                  {maskPAN((customer as any).enrichment?.pan)}
+                </td>
+                <td className="px-3 py-3 text-primary-content">
+                  {(customer as any).enrichment?.income 
+                    ? `₹${((customer as any).enrichment.income / 100000).toFixed(1)}L`
+                    : '-'
+                  }
+                </td>
+                <td className="px-3 py-3 text-primary-content">
+                  {(customer as any).engagement?.preferredContactTime || '-'}
+                </td>
+                <td className="px-3 py-3">
+                  <div className="flex flex-wrap gap-1">
+                    {customer.tags.slice(0, 2).map((tag, i) => (
+                      <span
+                        key={i}
+                        className="px-1.5 py-0.5 bg-primary/20 text-primary rounded text-[9px]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                    {customer.tags.length > 2 && (
+                      <span className="text-[9px] text-secondary-content">+{customer.tags.length - 2}</span>
+                    )}
+                  </div>
+                </td>
+                <td className="px-3 py-3">
+                  <div className="flex items-center gap-1">
+                    <div className="text-primary font-bold">{(customer as any).aiPriority?.score || 0}</div>
+                    <div className="text-[9px] text-secondary-content truncate max-w-[100px]">
+                      {(customer as any).aiPriority?.recommendedAction || '-'}
+                    </div>
+                  </div>
+                </td>
+              </motion.tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 
   const HeatmapView = () => (
     <div className="grid grid-cols-4 gap-2">
@@ -164,7 +279,7 @@ export default function CustomerListPage() {
             <span>Refresh AI</span>
           </button>
           
-          {/* Compact View Toggle */}
+          {/* View Toggle */}
           <div className="flex items-center gap-0.5 glass-effect rounded-lg p-0.5">
             <button
               onClick={() => setViewMode('list')}
@@ -173,8 +288,20 @@ export default function CustomerListPage() {
                   ? 'bg-primary text-white' 
                   : 'text-gray-400 hover:text-primary-content'
               }`}
+              title="Card View"
             >
               <List size={14} />
+            </button>
+            <button
+              onClick={() => setViewMode('table')}
+              className={`p-1.5 rounded transition-all ${
+                viewMode === 'table' 
+                  ? 'bg-primary text-white' 
+                  : 'text-gray-400 hover:text-primary-content'
+              }`}
+              title="Table View"
+            >
+              <Grid size={14} />
             </button>
             <button
               onClick={() => setViewMode('heatmap')}
@@ -183,8 +310,9 @@ export default function CustomerListPage() {
                   ? 'bg-primary text-white' 
                   : 'text-gray-400 hover:text-primary-content'
               }`}
+              title="Heatmap View"
             >
-              <Grid size={14} />
+              <Zap size={14} />
             </button>
           </div>
         </div>
@@ -239,7 +367,7 @@ export default function CustomerListPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >
-            {viewMode === 'list' ? (
+            {viewMode === 'list' && (
               <div className="space-y-3">
                 {filteredCustomers.map((customer, index) => (
                   <motion.div
@@ -255,9 +383,9 @@ export default function CustomerListPage() {
                   </motion.div>
                 ))}
               </div>
-            ) : (
-              <HeatmapView />
             )}
+            {viewMode === 'table' && <TableView />}
+            {viewMode === 'heatmap' && <HeatmapView />}
           </motion.div>
         ) : (
           <div className="text-center py-12">
